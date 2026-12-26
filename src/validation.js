@@ -8,12 +8,12 @@ const ALLOWED_TEAM_SIZES = new Set([
 ]);
 
 const ALLOWED_AREAS = new Set([
-  'Składanie ofert i wycen',
-  'Zarządzanie dokumentami (faktury, umowy)',
-  'Obsługa maili i zapytań klientów',
-  'Social media i marketing',
-  'Administracja, harmonogramy i raporty',
-  'Agenci AI i szkolenie zespołu',
+  'Obsługa social mediów',
+  'Strony www',
+  'Reklama i promocja',
+  'Wyceny i oferty',
+  'Dokumenty i faktury',
+  'Automatyzacja codziennej pracy',
   'Inne',
 ]);
 
