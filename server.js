@@ -159,11 +159,20 @@ app.get('/api/consultations', (req, res) => {
 });
 
 // Serwowanie plików statycznych z ./public
+// HTML/CSS/JS zawsze rewalidują się (ETag), żeby po git pull na VPS nie zostawał stary cache w przeglądarce
 const publicDir = path.join(__dirname, 'public');
 app.use(
   express.static(publicDir, {
     extensions: ['html'],
-    maxAge: process.env.NODE_ENV === 'production' ? '7d' : 0,
+    etag: true,
+    lastModified: true,
+    setHeaders(res, filePath) {
+      if (/\.(mp4|jpg|jpeg|png|webp|svg|woff2?)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      } else {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
   })
 );
 

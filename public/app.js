@@ -1,7 +1,9 @@
 (() => {
   'use strict';
 
-  /* Sticky Header State */
+  /* ========================================================================
+     Sticky Header State
+     ======================================================================== */
   const header = document.getElementById('site-header');
   const updateHeader = () => {
     if (!header) return;
@@ -10,7 +12,95 @@
   window.addEventListener('scroll', updateHeader, { passive: true });
   updateHeader();
 
-  /* Consultation Form Validation & Async Submission */
+  /* ========================================================================
+     Subtle Animated AI Neural Network Canvas in Hero Background
+     ======================================================================== */
+  const canvas = document.getElementById('ai-network-canvas');
+  const prefersReduced =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas && !prefersReduced) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      let width = 0;
+      let height = 0;
+      let nodes = [];
+      let rafId = 0;
+
+      const resize = () => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = width < 640 ? 18 : 34;
+        nodes = Array.from({ length: count }, (_, idx) => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.34,
+          vy: (Math.random() - 0.5) * 0.28,
+          r: idx % 5 === 0 ? 2.6 : 1.7,
+          warm: idx % 4 === 0,
+        }));
+      };
+
+      const draw = () => {
+        ctx.clearRect(0, 0, width, height);
+        const maxDist = width < 640 ? 115 : 155;
+
+        for (let i = 0; i < nodes.length; i += 1) {
+          const n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+
+          for (let j = i + 1; j < nodes.length; j += 1) {
+            const m = nodes[j];
+            const dx = n.x - m.x;
+            const dy = n.y - m.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < maxDist) {
+              const alpha = (1 - dist / maxDist) * 0.28;
+              ctx.strokeStyle = n.warm
+                ? `rgba(226, 85, 37, ${alpha.toFixed(3)})`
+                : `rgba(103, 212, 246, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.fillStyle = n.warm ? 'rgba(255, 138, 92, 0.78)' : 'rgba(103, 212, 246, 0.82)';
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        rafId = window.requestAnimationFrame(draw);
+      };
+
+      resize();
+      draw();
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          window.cancelAnimationFrame(rafId);
+        } else {
+          draw();
+        }
+      });
+    }
+  }
+
+  /* ========================================================================
+     Consultation Form Validation & Async Submission
+     ======================================================================== */
   const form = document.getElementById('consultation-form');
   const submitBtn = document.getElementById('submit-btn');
   const submitBtnText = document.getElementById('submit-btn-text');

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
 
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=5">
 
   <script type="application/ld+json">
   {
@@ -51,7 +51,7 @@
   </header>
 
   <main id="tresc-glowna">
-    <!-- 1. HERO Z ZAPĘTLONYM FILMEM W TLE (FABRYKA × PIEKARNIA × PRZYSZŁOŚĆ) -->
+    <!-- 1. HERO Z ZAPĘTLONYM FILMEM I ANIMOWANYMI ELEMENTAMI AI W TLE -->
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-bg" aria-hidden="true">
         <video
@@ -66,6 +66,23 @@
           <source src="/assets/hero-bg.mp4" type="video/mp4">
         </video>
         <div class="hero-overlay"></div>
+        <!-- Subtelna animowana sieć węzłów i sygnałów AI -->
+        <canvas class="ai-canvas" id="ai-network-canvas"></canvas>
+        <!-- Delikatne unoszące się w tle elementy interfejsu AI -->
+        <div class="ai-floaters">
+          <div class="ai-floater ai-floater--1">
+            <span class="ai-dot"></span>
+            <span>AGENT AI &bull; POST + ROLKA</span>
+          </div>
+          <div class="ai-floater ai-floater--2">
+            <span class="ai-dot ai-dot--amber"></span>
+            <span>PUBLIKACJA &rarr; FB &middot; IG &middot; WWW</span>
+          </div>
+          <div class="ai-floater ai-floater--3">
+            <span class="ai-dot"></span>
+            <span>AUTOMATYZACJA WYCEN</span>
+          </div>
+        </div>
       </div>
 
       <div class="container hero-content">
@@ -90,9 +107,30 @@
       </div>
     </section>
 
-    <!-- 2. O MNIE + CASE STUDY (OBSŁUGA SOCIAL MEDIÓW JEDNYM POLECENIEM) + MAVERO -->
-    <section class="editorial" id="o-mnie" aria-label="O mnie, case study i referencje">
-      <div class="container">
+    <!-- 2. CASE STUDY (OBSŁUGA SOCIAL MEDIÓW JEDNYM POLECENIEM) + O MNIE + MAVERO -->
+    <section class="editorial" id="o-mnie" aria-label="Case study, o mnie i referencje">
+      <!-- Subtelny orbitalny motyw AI w tle sekcji -->
+      <svg class="ai-bg-orbit" viewBox="0 0 800 500" fill="none" aria-hidden="true">
+        <path class="orbit-path" d="M-40 380 C 180 120, 460 440, 840 110" stroke="url(#ai-grad-1)" stroke-width="1.2"/>
+        <path class="orbit-path orbit-path--slow" d="M-60 220 C 240 420, 520 60, 860 320" stroke="url(#ai-grad-2)" stroke-width="1"/>
+        <circle class="orbit-node" cx="210" cy="238" r="3.5" fill="#67d4f6"/>
+        <circle class="orbit-node orbit-node--2" cx="565" cy="245" r="3.5" fill="#e25525"/>
+        <circle class="orbit-node orbit-node--3" cx="395" cy="285" r="2.8" fill="#67d4f6"/>
+        <defs>
+          <linearGradient id="ai-grad-1" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#67d4f6" stop-opacity="0"/>
+            <stop offset="0.45" stop-color="#67d4f6" stop-opacity="0.32"/>
+            <stop offset="1" stop-color="#e25525" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="ai-grad-2" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#e25525" stop-opacity="0"/>
+            <stop offset="0.5" stop-color="#e25525" stop-opacity="0.28"/>
+            <stop offset="1" stop-color="#67d4f6" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="container editorial-inner">
         <!-- Case Study: Obsługa social mediów jednym poleceniem -->
         <div class="case-flow-block" id="case-study">
           <div class="case-flow-head">
@@ -172,8 +210,10 @@
       </div>
     </section>
 
-    <!-- 3. PROSTY, NOWOCZESNY FORMULARZ -->
+    <!-- 3. PROSTY, NOWOCZESNY FORMULARZ Z SUBTELNYM TŁEM AI -->
     <section class="form-section" id="konsultacja" aria-labelledby="form-heading">
+      <div class="form-ai-aura" aria-hidden="true"></div>
+
       <div class="container form-wrap">
         <div class="form-card">
           <div class="form-header">
@@ -347,6 +387,6 @@
     </div>
   </footer>
 
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=5" defer></script>
 </body>
 </html>
