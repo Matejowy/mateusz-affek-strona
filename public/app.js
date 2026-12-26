@@ -91,7 +91,9 @@
     if (!data.email || !EMAIL_REGEX.test(data.email)) {
       errors.email = 'Wpisz poprawny adres e-mail.';
     }
-    if (data.phone && !PHONE_REGEX.test(data.phone)) {
+    if (!data.phone) {
+      errors.phone = 'Podaj numer telefonu.';
+    } else if (!PHONE_REGEX.test(data.phone)) {
       errors.phone = 'Podaj poprawny numer telefonu.';
     }
     if (!data.consent) {

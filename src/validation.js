@@ -57,8 +57,10 @@ function validateConsultationPayload(body) {
   }
 
   const phone = cleanText(data.phone, 30);
-  if (phone && !PHONE_REGEX.test(phone)) {
-    fieldErrors.phone = 'Podaj poprawny numer telefonu lub zostaw to pole puste.';
+  if (!phone) {
+    fieldErrors.phone = 'Podaj numer telefonu.';
+  } else if (!PHONE_REGEX.test(phone)) {
+    fieldErrors.phone = 'Podaj poprawny numer telefonu.';
   }
 
   const rawTeamSize = cleanText(data.teamSize, 60);
