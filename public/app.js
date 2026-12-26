@@ -10,24 +10,6 @@
   window.addEventListener('scroll', updateHeader, { passive: true });
   updateHeader();
 
-  /* Optional Form Details Toggle */
-  const detailsToggle = document.getElementById('details-toggle');
-  const detailsToggleText = document.getElementById('details-toggle-text');
-  const optionalDetails = document.getElementById('optional-details');
-
-  if (detailsToggle && optionalDetails) {
-    detailsToggle.addEventListener('click', () => {
-      const open = optionalDetails.hidden;
-      optionalDetails.hidden = !open;
-      detailsToggle.setAttribute('aria-expanded', String(open));
-      if (detailsToggleText) {
-        detailsToggleText.textContent = open
-          ? '− Ukryj opcjonalne szczegóły'
-          : '+ Dodaj telefon, branżę i obszary pomocy (opcjonalnie)';
-      }
-    });
-  }
-
   /* Consultation Form Validation & Async Submission */
   const form = document.getElementById('consultation-form');
   const submitBtn = document.getElementById('submit-btn');
@@ -78,9 +60,6 @@
     const companyName = form.companyName.value.trim();
     const email = form.email.value.trim();
     const phone = form.phone ? form.phone.value.trim() : '';
-    const teamSizeInput = form.querySelector('input[name="teamSize"]:checked');
-    const teamSize = teamSizeInput ? teamSizeInput.value : '';
-    const industry = form.industry ? form.industry.value.trim() : '';
     const areas = Array.from(form.querySelectorAll('input[name="areas"]:checked')).map((el) => el.value);
     const biggestTimeSink = form.biggestTimeSink ? form.biggestTimeSink.value.trim() : '';
     const consent = form.consent.checked;
@@ -91,8 +70,8 @@
       companyName,
       email,
       phone,
-      teamSize,
-      industry,
+      teamSize: 'Nie podano',
+      industry: '',
       areas,
       biggestTimeSink,
       consent,
@@ -114,9 +93,6 @@
     }
     if (data.phone && !PHONE_REGEX.test(data.phone)) {
       errors.phone = 'Podaj poprawny numer telefonu.';
-    }
-    if (!data.teamSize) {
-      errors.teamSize = 'Wybierz wielkość zespołu.';
     }
     if (!data.consent) {
       errors.consent = 'Zaznacz zgodę na kontakt zwrotny.';
@@ -142,10 +118,9 @@
       { key: 'Osoba', val: record.fullName },
       { key: 'Firma', val: record.companyName },
       { key: 'E-mail', val: record.email },
-      { key: 'Zespół', val: record.teamSize },
       ...(record.phone ? [{ key: 'Telefon', val: record.phone }] : []),
-      ...(record.industry ? [{ key: 'Branża', val: record.industry }] : []),
       ...(record.areas && record.areas.length ? [{ key: 'Obszary', val: record.areas.join(', ') }] : []),
+      ...(record.biggestTimeSink ? [{ key: 'Wiadomość', val: record.biggestTimeSink }] : []),
     ];
 
     rows.forEach(({ key, val }) => {
@@ -167,9 +142,7 @@
     if (!submitBtn || !submitBtnText) return;
     submitBtn.disabled = loading;
     submitBtn.classList.toggle('is-loading', loading);
-    submitBtnText.textContent = loading
-      ? 'Wysyłanie...'
-      : 'Zapisz się na rewolucję — darmowa konsultacja';
+    submitBtnText.textContent = loading ? 'Wysyłanie...' : 'Chcę darmową konsultację';
   };
 
   form.addEventListener('submit', async (event) => {
@@ -181,9 +154,6 @@
     const errorKeys = Object.keys(errors);
 
     if (errorKeys.length > 0) {
-      if ((errors.phone || errors.industry || errors.biggestTimeSink) && optionalDetails) {
-        optionalDetails.hidden = false;
-      }
       errorKeys.forEach((key) => setFieldError(key, errors[key]));
       showGlobalError('Uzupełnij zaznaczone pola formularza.');
       const first = form.querySelector(`[data-field="${errorKeys[0]}"] input, [data-field="${errorKeys[0]}"] textarea`);
@@ -227,11 +197,6 @@
     resetFormBtn.addEventListener('click', () => {
       form.reset();
       clearAllErrors();
-      if (optionalDetails) optionalDetails.hidden = true;
-      if (detailsToggle) detailsToggle.setAttribute('aria-expanded', 'false');
-      if (detailsToggleText) {
-        detailsToggleText.textContent = '+ Dodaj telefon, branżę i obszary pomocy (opcjonalnie)';
-      }
       if (successBox) successBox.classList.remove('is-visible');
       form.hidden = false;
       form.fullName.focus();

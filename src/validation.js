@@ -61,10 +61,10 @@ function validateConsultationPayload(body) {
     fieldErrors.phone = 'Podaj poprawny numer telefonu lub zostaw to pole puste.';
   }
 
-  const teamSize = cleanText(data.teamSize, 60);
-  if (!teamSize || !ALLOWED_TEAM_SIZES.has(teamSize)) {
-    fieldErrors.teamSize = 'Wybierz wielkość zespołu z dostępnych opcji.';
-  }
+  const rawTeamSize = cleanText(data.teamSize, 60);
+  const teamSize = rawTeamSize && ALLOWED_TEAM_SIZES.has(rawTeamSize)
+    ? rawTeamSize
+    : 'Nie podano';
 
   const industry = cleanText(data.industry, 151);
   if (industry.length > 150) {
