@@ -99,6 +99,30 @@
   }
 
   /* ========================================================================
+     Optional Form Details Drawer Toggle
+     ======================================================================== */
+  const optionalToggle = document.getElementById('optional-toggle');
+  const optionalToggleLabel = document.getElementById('optional-toggle-label');
+  const optionalFields = document.getElementById('optional-fields');
+
+  const setOptionalOpen = (open) => {
+    if (!optionalToggle || !optionalFields) return;
+    optionalFields.hidden = !open;
+    optionalToggle.setAttribute('aria-expanded', String(open));
+    if (optionalToggleLabel) {
+      optionalToggleLabel.textContent = open
+        ? '− Ukryj opcje dodatkowe'
+        : '+ Doprecyzuj (social media, strona www, wyceny — opcjonalnie)';
+    }
+  };
+
+  if (optionalToggle && optionalFields) {
+    optionalToggle.addEventListener('click', () => {
+      setOptionalOpen(optionalFields.hidden);
+    });
+  }
+
+  /* ========================================================================
      Consultation Form Validation & Async Submission
      ======================================================================== */
   const form = document.getElementById('consultation-form');
@@ -289,6 +313,7 @@
     resetFormBtn.addEventListener('click', () => {
       form.reset();
       clearAllErrors();
+      setOptionalOpen(false);
       if (successBox) successBox.classList.remove('is-visible');
       form.hidden = false;
       form.fullName.focus();

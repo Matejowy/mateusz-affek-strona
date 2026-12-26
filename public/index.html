@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
 
-  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/styles.css?v=6">
 
   <script type="application/ld+json">
   {
@@ -294,43 +294,57 @@
               </div>
             </div>
 
-            <div class="field" data-field="areas">
-              <span class="mini-label" id="areas-label">Co chcesz zautomatyzować?</span>
-              <div class="chips-grid" role="group" aria-labelledby="areas-label">
-                <div class="chip-item">
-                  <input class="chip-input" type="checkbox" id="area-social" name="areas" value="Obsługa social mediów">
-                  <label class="chip-label" for="area-social">Social media i rolki</label>
+            <div class="optional-drawer">
+              <button
+                class="optional-toggle"
+                id="optional-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="optional-fields"
+              >
+                <span id="optional-toggle-label">+ Doprecyzuj (social media, strona www, wyceny — opcjonalnie)</span>
+              </button>
+
+              <div class="optional-fields" id="optional-fields" hidden>
+                <div class="field" data-field="areas">
+                  <span class="mini-label" id="areas-label">Co chcesz zautomatyzować?</span>
+                  <div class="chips-grid" role="group" aria-labelledby="areas-label">
+                    <div class="chip-item">
+                      <input class="chip-input" type="checkbox" id="area-social" name="areas" value="Obsługa social mediów">
+                      <label class="chip-label" for="area-social">Social media i rolki</label>
+                    </div>
+                    <div class="chip-item">
+                      <input class="chip-input" type="checkbox" id="area-www" name="areas" value="Strony www">
+                      <label class="chip-label" for="area-www">Strona www</label>
+                    </div>
+                    <div class="chip-item">
+                      <input class="chip-input" type="checkbox" id="area-reklama" name="areas" value="Reklama i promocja">
+                      <label class="chip-label" for="area-reklama">Reklama i promocja</label>
+                    </div>
+                    <div class="chip-item">
+                      <input class="chip-input" type="checkbox" id="area-oferty" name="areas" value="Wyceny i oferty">
+                      <label class="chip-label" for="area-oferty">Wyceny i oferty</label>
+                    </div>
+                    <div class="chip-item">
+                      <input class="chip-input" type="checkbox" id="area-admin" name="areas" value="Automatyzacja codziennej pracy">
+                      <label class="chip-label" for="area-admin">Automatyzacja pracy</label>
+                    </div>
+                  </div>
                 </div>
-                <div class="chip-item">
-                  <input class="chip-input" type="checkbox" id="area-www" name="areas" value="Strony www">
-                  <label class="chip-label" for="area-www">Strona www</label>
-                </div>
-                <div class="chip-item">
-                  <input class="chip-input" type="checkbox" id="area-reklama" name="areas" value="Reklama i promocja">
-                  <label class="chip-label" for="area-reklama">Reklama i promocja</label>
-                </div>
-                <div class="chip-item">
-                  <input class="chip-input" type="checkbox" id="area-oferty" name="areas" value="Wyceny i oferty">
-                  <label class="chip-label" for="area-oferty">Wyceny i oferty</label>
-                </div>
-                <div class="chip-item">
-                  <input class="chip-input" type="checkbox" id="area-admin" name="areas" value="Automatyzacja codziennej pracy">
-                  <label class="chip-label" for="area-admin">Automatyzacja pracy</label>
+
+                <div class="field" data-field="biggestTimeSink">
+                  <textarea
+                    class="textarea"
+                    id="biggestTimeSink"
+                    name="biggestTimeSink"
+                    maxlength="2000"
+                    rows="2"
+                    placeholder="Krótko o Twojej firmie lub czym się zajmujesz"
+                    aria-label="Krótko o Twojej firmie"
+                  ></textarea>
+                  <span class="field-error" id="error-biggestTimeSink"></span>
                 </div>
               </div>
-            </div>
-
-            <div class="field" data-field="biggestTimeSink">
-              <textarea
-                class="textarea"
-                id="biggestTimeSink"
-                name="biggestTimeSink"
-                maxlength="2000"
-                rows="2"
-                placeholder="Krótko o Twojej firmie lub czym się zajmujesz (opcjonalnie)"
-                aria-label="Krótko o Twojej firmie (opcjonalnie)"
-              ></textarea>
-              <span class="field-error" id="error-biggestTimeSink"></span>
             </div>
 
             <div class="field" data-field="consent">
@@ -387,6 +401,6 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=5" defer></script>
+  <script src="/app.js?v=6" defer></script>
 </body>
 </html>
