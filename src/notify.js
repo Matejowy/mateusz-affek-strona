@@ -14,7 +14,10 @@ function escapeHtml(str) {
 function buildEmailContent(submission) {
   const subject = `Nowe zgłoszenie na darmową konsultację: ${submission.companyName} (${submission.fullName})`;
 
-  const areasText = submission.areas.length ? submission.areas.join(', ') : 'Nie zaznaczono';
+  const areasText = submission.areas && submission.areas.length
+    ? submission.areas.join(', ')
+    : 'Nie zaznaczono';
+
   const text = [
     `Nowe zgłoszenie z formularza „Zapisz się na rewolucję” (#${submission.id})`,
     '----------------------------------------------------------------',
@@ -31,15 +34,15 @@ function buildEmailContent(submission) {
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111316; max-width: 620px; margin: 0 auto; line-height: 1.55;">
-      <div style="background: #111316; color: #f7f5f0; padding: 22px 24px; border-radius: 14px 14px 0 0; border-bottom: 3px solid #d64518;">
-        <p style="margin: 0 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #f2754c;">Zgłoszenie #${submission.id}</p>
+      <div style="background: #0b0d11; color: #f6f4ef; padding: 22px 24px; border-radius: 14px 14px 0 0; border-bottom: 3px solid #e25525;">
+        <p style="margin: 0 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #67d4f6;">Zgłoszenie #${submission.id}</p>
         <h1 style="margin: 0; font-size: 20px;">Nowa darmowa konsultacja — ${escapeHtml(submission.companyName)}</h1>
       </div>
       <div style="background: #ffffff; border: 1px solid #e5e2dc; border-top: none; padding: 24px; border-radius: 0 0 14px 14px;">
         <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
           <tr><td style="padding: 8px 0; color: #5d646f; width: 190px;"><strong>Imię i nazwisko</strong></td><td style="padding: 8px 0;">${escapeHtml(submission.fullName)}</td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Firma</strong></td><td style="padding: 8px 0;">${escapeHtml(submission.companyName)}</td></tr>
-          <tr><td style="padding: 8px 0; color: #5d646f;"><strong>E-mail</strong></td><td style="padding: 8px 0;"><a href="mailto:${escapeHtml(submission.email)}" style="color: #d64518;">${escapeHtml(submission.email)}</a></td></tr>
+          <tr><td style="padding: 8px 0; color: #5d646f;"><strong>E-mail</strong></td><td style="padding: 8px 0;"><a href="mailto:${escapeHtml(submission.email)}" style="color: #e25525;">${escapeHtml(submission.email)}</a></td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Telefon</strong></td><td style="padding: 8px 0;">${submission.phone ? escapeHtml(submission.phone) : 'Nie podano'}</td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Wielkość zespołu</strong></td><td style="padding: 8px 0;">${escapeHtml(submission.teamSize)}</td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Branża</strong></td><td style="padding: 8px 0;">${submission.industry ? escapeHtml(submission.industry) : 'Nie podano'}</td></tr>
@@ -53,11 +56,48 @@ function buildEmailContent(submission) {
   return { subject, text, html };
 }
 
+/**
+ * Opcja 1A: Gmail OAuth2 (Google Cloud) — działa jeśli ustawiono GMAIL_CLIENT_ID,
+ * GMAIL_CLIENT_SECRET i GMAIL_REFRESH_TOKEN w .env
+ */
+async function sendViaGmailOAuth2(submission, toEmail, content) {
+  const clientId = process.env.GMAIL_CLIENT_ID;
+  const clientSecret = process.env.GMAIL_CLIENT_SECRET;
+  const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
+  if (!clientId || !clientSecret || !refreshToken) return null;
+
+  const user = process.env.GMAIL_USER || process.env.SMTP_USER || 'mateusz.affek@gmail.com';
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      type: 'OAuth2',
+      user,
+      clientId,
+      clientSecret,
+      refreshToken,
+    },
+  });
+
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM || `"Formularz — Mateusz Affek" <${user}>`,
+    to: toEmail,
+    replyTo: submission.email,
+    subject: content.subject,
+    text: content.text,
+    html: content.html,
+  });
+
+  return 'gmail_oauth2';
+}
+
+/**
+ * Opcja 1B (ZALECANA — najprostsza, 0 zł): Gmail SMTP (Hasło Aplikacji) lub dowolny SMTP (np. OVH)
+ */
 async function sendViaSmtp(submission, toEmail, content) {
-  const host = process.env.SMTP_HOST;
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  if (!host || !user || !pass) return null;
+  if (!user || !pass) return null;
 
   const port = Number(process.env.SMTP_PORT || 465);
   const secure = process.env.SMTP_SECURE
@@ -68,7 +108,10 @@ async function sendViaSmtp(submission, toEmail, content) {
     host,
     port,
     secure,
-    auth: { user, pass },
+    auth: {
+      user,
+      pass: pass.replace(/\s+/g, ''),
+    },
   });
 
   await transporter.sendMail({
@@ -138,7 +181,7 @@ async function sendViaWebhook(submission, toEmail) {
 }
 
 /**
- * Wysyła powiadomienia przez skonfigurowane kanały (SMTP, Resend i/lub Webhook).
+ * Wysyła powiadomienia przez skonfigurowane kanały (Gmail OAuth2, Gmail/SMTP, Resend, Webhook).
  * Nigdy nie blokuje zapisu zgłoszenia w SQLite — błędy są logowane i zwracane jako status.
  */
 async function dispatchNotifications(submission) {
@@ -149,6 +192,7 @@ async function dispatchNotifications(submission) {
   const errors = [];
 
   for (const [name, fn] of [
+    ['gmail_oauth2', () => sendViaGmailOAuth2(submission, toEmail, content)],
     ['smtp', () => sendViaSmtp(submission, toEmail, content)],
     ['resend', () => sendViaResend(submission, toEmail, content)],
     ['webhook', () => sendViaWebhook(submission, toEmail)],

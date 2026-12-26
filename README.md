@@ -128,12 +128,13 @@ Kontener nasłuchuje bezpiecznie na `127.0.0.1:3000` (gotowy pod Caddy lub Nginx
 
 Wszystkie zgłoszenia są **zawsze zapisywane najpierw w bazie SQLite** (`data/consultations.db`). Dodatkowo możesz włączyć jeden lub kilka darmowych kanałów powiadomień w pliku `.env`:
 
-### Opcja 1: SMTP — Gmail (Hasło Aplikacji) lub poczta OVH (0 zł)
+### Opcja 1 (Zalecana — 0 zł, 60 sekund): Gmail SMTP z Hasłem Aplikacji
 
-**Dla Gmaila (`mateusz.affek@gmail.com`):**
-1. Włącz weryfikację dwuetapową (2FA) na swoim koncie Google.
-2. Wejdź na `https://myaccount.google.com/apppasswords` i utwórz 16-znakowe **Hasło aplikacji** (np. o nazwie `Formularz VPS`).
-3. Wpisz w `.env`:
+W pliku `.env.example` parametry dla `mateusz.affek@gmail.com` są już wstępnie wpisane — wystarczy wkleić samo hasło aplikacji:
+
+1. Na koncie `mateusz.affek@gmail.com` włącz weryfikację dwuetapową (2FA), jeśli nie jest jeszcze włączona.
+2. Wejdź na `https://myaccount.google.com/apppasswords` i utwórz 16-znakowe **Hasło aplikacji** (np. o nazwie `Strona VPS`).
+3. W pliku `.env` uzupełnij tylko pole `SMTP_PASS`:
    ```env
    NOTIFY_TO_EMAIL=mateusz.affek@gmail.com
    SMTP_HOST=smtp.gmail.com
@@ -143,6 +144,26 @@ Wszystkie zgłoszenia są **zawsze zapisywane najpierw w bazie SQLite** (`data/c
    SMTP_PASS=xxxx xxxx xxxx xxxx
    SMTP_FROM="Formularz — Mateusz Affek <mateusz.affek@gmail.com>"
    ```
+4. Sprawdź jednym poleceniem na VPS, czy mail dochodzi na Twoją skrzynkę:
+   ```bash
+   npm run test-email
+   ```
+
+*(Dlaczego to lepsze niż Google Cloud OAuth2 w trybie testowym? Hasło aplikacji nie wygasa po 7 dniach i nie wymaga publikowania aplikacji OAuth w Google Cloud.)*
+
+### Opcja 1B: Google Cloud — Gmail OAuth2
+
+Jeśli wolisz podpiąć własne poświadczenia OAuth2 z Google Cloud Console (włączone Gmail API), uzupełnij w `.env`:
+
+```env
+NOTIFY_TO_EMAIL=mateusz.affek@gmail.com
+GMAIL_USER=mateusz.affek@gmail.com
+GMAIL_CLIENT_ID=twoj-client-id.apps.googleusercontent.com
+GMAIL_CLIENT_SECRET=twoj-client-secret
+GMAIL_REFRESH_TOKEN=twoj-refresh-token
+```
+
+A następnie przetestuj komendą `npm run test-email`.
 
 **Dla poczty we własnej domenie w OVH:**
 ```env
