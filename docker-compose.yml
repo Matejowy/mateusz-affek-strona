@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    container_name: mateusz-affek-strona
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3000
+      - DB_PATH=/app/data/consultations.db
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data:/app/data

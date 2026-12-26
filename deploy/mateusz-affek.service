@@ -1,0 +1,15 @@
+[Unit]
+Description=Mateusz Affek — Landing Page (Node.js)
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/var/www/mateusz-affek-strona
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /var/www/mateusz-affek-strona/server.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

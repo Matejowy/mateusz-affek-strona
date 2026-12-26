@@ -1,0 +1,4 @@
+twoja-domena.pl, www.twoja-domena.pl {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}

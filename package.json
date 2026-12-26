@@ -1,0 +1,20 @@
+{
+  "name": "mateusz-affek-strona",
+  "version": "1.0.0",
+  "description": "Landing page sprzedażowo-wizerunkowy marki osobistej Mateusz Affek z formularzem darmowej konsultacji AI.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "export-leads": "node src/export-leads.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "nodemailer": "^6.10.0"
+  }
+}
