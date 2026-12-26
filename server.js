@@ -77,9 +77,10 @@ setInterval(() => {
   }
 }, 5 * 60 * 1000).unref();
 
-// Healthcheck (przydatny do monitoringu na VPS / Docker)
+// Healthcheck (przydatny do monitoringu i sprawdzenia aktualnej wersji na VPS)
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, status: 'healthy', timestamp: new Date().toISOString() });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, status: 'healthy', version: 'v8', timestamp: new Date().toISOString() });
 });
 
 // Główny endpoint zapisujący zgłoszenie na darmową konsultację
@@ -169,6 +170,8 @@ app.use(
     setHeaders(res, filePath) {
       if (/\.(mp4|jpg|jpeg|png|webp|svg|woff2?)$/i.test(filePath)) {
         res.setHeader('Cache-Control', 'public, max-age=604800');
+      } else if (/\.html$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       } else {
         res.setHeader('Cache-Control', 'no-cache');
       }
