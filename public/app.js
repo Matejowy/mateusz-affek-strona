@@ -296,10 +296,13 @@
         return;
       }
 
+      const formHeader = document.getElementById('form-header');
       renderSummary(payload.submission || { id: 'OK', ...data });
       form.hidden = true;
+      if (formHeader) formHeader.hidden = true;
       if (successBox) {
         successBox.classList.add('is-visible');
+        successBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         successBox.focus();
       }
     } catch (_err) {
@@ -311,10 +314,12 @@
 
   if (resetFormBtn) {
     resetFormBtn.addEventListener('click', () => {
+      const formHeader = document.getElementById('form-header');
       form.reset();
       clearAllErrors();
       setOptionalOpen(false);
       if (successBox) successBox.classList.remove('is-visible');
+      if (formHeader) formHeader.hidden = false;
       form.hidden = false;
       form.fullName.focus();
     });

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
 
-  <link rel="stylesheet" href="/styles.css?v=6">
+  <link rel="stylesheet" href="/styles.css?v=7">
 
   <script type="application/ld+json">
   {
@@ -216,7 +216,7 @@
 
       <div class="container form-wrap">
         <div class="form-card">
-          <div class="form-header">
+          <div class="form-header" id="form-header">
             <span class="eyebrow eyebrow--dark">Darmowa konsultacja</span>
             <h2 class="form-title" id="form-heading">Zapisz się na rewolucję</h2>
             <p class="form-sub">
@@ -368,11 +368,12 @@
           <div class="form-success" id="form-success" role="status" aria-live="polite" tabindex="-1">
             <div class="success-head">
               <span class="success-check" aria-hidden="true">&#10003;</span>
-              <div>
-                <h3>Zgłoszenie przyjęte</h3>
-                <p>Wrócę do Ciebie z propozycją terminu darmowej konsultacji.</p>
-              </div>
+              <span class="success-eyebrow">Zgłoszenie wysłane</span>
             </div>
+            <h3 class="success-title">Tu zaczyna się Twoja rewolucja&nbsp;AI!</h3>
+            <p class="success-lead">
+              Dziękuję za wiadomość — odezwę się do Ciebie jak najszybciej, żeby omówić konkretne rozwiązania dla Twojej firmy.
+            </p>
             <div class="summary-box" id="submission-summary"></div>
             <button class="btn-link" type="button" id="reset-form-btn">Wyślij kolejne zgłoszenie</button>
           </div>
@@ -401,6 +402,6 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=6" defer></script>
+  <script src="/app.js?v=7" defer></script>
 </body>
 </html>
