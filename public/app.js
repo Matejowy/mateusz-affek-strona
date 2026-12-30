@@ -174,6 +174,8 @@
     const companyName = form.companyName.value.trim();
     const email = form.email.value.trim();
     const phone = form.phone ? form.phone.value.trim() : '';
+    const budgetEl = form.querySelector('input[name="monthlyBudget"]:checked');
+    const monthlyBudget = budgetEl ? budgetEl.value : '';
     const areas = Array.from(form.querySelectorAll('input[name="areas"]:checked')).map((el) => el.value);
     const biggestTimeSink = form.biggestTimeSink ? form.biggestTimeSink.value.trim() : '';
     const consent = form.consent.checked;
@@ -184,6 +186,7 @@
       companyName,
       email,
       phone,
+      monthlyBudget,
       teamSize: 'Nie podano',
       industry: '',
       areas,
@@ -235,6 +238,9 @@
       { key: 'Firma', val: record.companyName },
       { key: 'E-mail', val: record.email },
       ...(record.phone ? [{ key: 'Telefon', val: record.phone }] : []),
+      ...(record.monthlyBudget && record.monthlyBudget !== 'Nie podano'
+        ? [{ key: 'Budżet na AI / mies.', val: record.monthlyBudget }]
+        : []),
       ...(record.areas && record.areas.length ? [{ key: 'Obszary', val: record.areas.join(', ') }] : []),
       ...(record.biggestTimeSink ? [{ key: 'Wiadomość', val: record.biggestTimeSink }] : []),
     ];

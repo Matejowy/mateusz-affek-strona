@@ -312,6 +312,29 @@
               </div>
             </div>
 
+            <div class="field" data-field="monthlyBudget">
+              <span class="mini-label" id="budget-label">Jaki budżet miesięcznie chcesz przeznaczyć na AI? (od 100 zł)</span>
+              <div class="chips-grid" role="radiogroup" aria-labelledby="budget-label">
+                <div class="chip-item">
+                  <input class="chip-input" type="radio" id="budget-100-300" name="monthlyBudget" value="100 – 300 zł">
+                  <label class="chip-label" for="budget-100-300">100 – 300 zł</label>
+                </div>
+                <div class="chip-item">
+                  <input class="chip-input" type="radio" id="budget-300-700" name="monthlyBudget" value="300 – 700 zł">
+                  <label class="chip-label" for="budget-300-700">300 – 700 zł</label>
+                </div>
+                <div class="chip-item">
+                  <input class="chip-input" type="radio" id="budget-700-1500" name="monthlyBudget" value="700 – 1 500 zł">
+                  <label class="chip-label" for="budget-700-1500">700 – 1 500 zł</label>
+                </div>
+                <div class="chip-item">
+                  <input class="chip-input" type="radio" id="budget-1500-plus" name="monthlyBudget" value="Powyżej 1 500 zł">
+                  <label class="chip-label" for="budget-1500-plus">Powyżej 1 500 zł</label>
+                </div>
+              </div>
+              <span class="field-error" id="error-monthlyBudget"></span>
+            </div>
+
             <div class="optional-drawer">
               <button
                 class="optional-toggle"
@@ -419,6 +442,6 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=10" defer></script>
+  <script src="/app.js?v=11" defer></script>
 </body>
 </html>

@@ -19,6 +19,7 @@ db.exec(`
     company_name TEXT NOT NULL,
     email TEXT NOT NULL,
     phone TEXT DEFAULT '',
+    monthly_budget TEXT DEFAULT '',
     team_size TEXT NOT NULL,
     industry TEXT DEFAULT '',
     areas_json TEXT NOT NULL DEFAULT '[]',
@@ -34,12 +35,19 @@ db.exec(`
     ON consultations (created_at DESC);
 `);
 
+// Bezpieczna migracja dla istniejących baz na VPS (dodaje kolumnę monthly_budget bez utraty danych)
+const existingColumns = db.prepare('PRAGMA table_info(consultations)').all().map((c) => c.name);
+if (!existingColumns.includes('monthly_budget')) {
+  db.exec("ALTER TABLE consultations ADD COLUMN monthly_budget TEXT DEFAULT ''");
+}
+
 const insertStmt = db.prepare(`
   INSERT INTO consultations (
     full_name,
     company_name,
     email,
     phone,
+    monthly_budget,
     team_size,
     industry,
     areas_json,
@@ -47,7 +55,7 @@ const insertStmt = db.prepare(`
     consent,
     ip_address,
     user_agent
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 const updateStatusStmt = db.prepare(`
@@ -63,6 +71,7 @@ const listStmt = db.prepare(`
     company_name,
     email,
     phone,
+    monthly_budget,
     team_size,
     industry,
     areas_json,
@@ -89,6 +98,7 @@ function formatRow(row) {
     companyName: row.company_name,
     email: row.email,
     phone: row.phone,
+    monthlyBudget: row.monthly_budget || 'Nie podano',
     teamSize: row.team_size,
     industry: row.industry,
     areas,
@@ -105,6 +115,7 @@ function insertConsultation(record) {
     record.companyName,
     record.email,
     record.phone || '',
+    record.monthlyBudget || 'Nie podano',
     record.teamSize,
     record.industry || '',
     JSON.stringify(record.areas || []),
@@ -120,6 +131,7 @@ function insertConsultation(record) {
     companyName: record.companyName,
     email: record.email,
     phone: record.phone || '',
+    monthlyBudget: record.monthlyBudget || 'Nie podano',
     teamSize: record.teamSize,
     industry: record.industry || '',
     areas: record.areas || [],

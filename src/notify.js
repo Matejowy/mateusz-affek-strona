@@ -25,6 +25,7 @@ function buildEmailContent(submission) {
     `Firma: ${submission.companyName}`,
     `E-mail: ${submission.email}`,
     `Telefon: ${submission.phone || 'Nie podano'}`,
+    `Miesięczny budżet na AI: ${submission.monthlyBudget || 'Nie podano'}`,
     `Wielkość zespołu: ${submission.teamSize}`,
     `Branża: ${submission.industry || 'Nie podano'}`,
     `Priorytetowe obszary: ${areasText}`,
@@ -44,6 +45,7 @@ function buildEmailContent(submission) {
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Firma</strong></td><td style="padding: 8px 0;">${escapeHtml(submission.companyName)}</td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>E-mail</strong></td><td style="padding: 8px 0;"><a href="mailto:${escapeHtml(submission.email)}" style="color: #e25525;">${escapeHtml(submission.email)}</a></td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Telefon</strong></td><td style="padding: 8px 0;">${submission.phone ? escapeHtml(submission.phone) : 'Nie podano'}</td></tr>
+          <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Budżet miesięczny na AI</strong></td><td style="padding: 8px 0;"><strong>${escapeHtml(submission.monthlyBudget || 'Nie podano')}</strong></td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Wielkość zespołu</strong></td><td style="padding: 8px 0;">${escapeHtml(submission.teamSize)}</td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f;"><strong>Branża</strong></td><td style="padding: 8px 0;">${submission.industry ? escapeHtml(submission.industry) : 'Nie podano'}</td></tr>
           <tr><td style="padding: 8px 0; color: #5d646f; vertical-align: top;"><strong>Obszary pomocy</strong></td><td style="padding: 8px 0;">${escapeHtml(areasText)}</td></tr>

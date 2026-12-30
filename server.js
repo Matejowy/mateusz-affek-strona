@@ -80,7 +80,7 @@ setInterval(() => {
 // Healthcheck (przydatny do monitoringu i sprawdzenia aktualnej wersji na VPS)
 app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, status: 'ok', version: 'v10', timestamp: new Date().toISOString() });
+  res.json({ ok: true, status: 'ok', version: 'v11', timestamp: new Date().toISOString() });
 });
 
 // Główny endpoint zapisujący zgłoszenie na darmową konsultację

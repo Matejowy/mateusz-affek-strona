@@ -17,6 +17,13 @@ const ALLOWED_AREAS = new Set([
   'Inne',
 ]);
 
+const ALLOWED_BUDGETS = new Set([
+  '100 – 300 zł',
+  '300 – 700 zł',
+  '700 – 1 500 zł',
+  'Powyżej 1 500 zł',
+]);
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_REGEX = /^[+\d\s()\-]{7,22}$/;
 
@@ -63,6 +70,11 @@ function validateConsultationPayload(body) {
     fieldErrors.phone = 'Podaj poprawny numer telefonu.';
   }
 
+  const rawBudget = cleanText(data.monthlyBudget, 60);
+  const monthlyBudget = rawBudget && ALLOWED_BUDGETS.has(rawBudget)
+    ? rawBudget
+    : 'Nie podano';
+
   const rawTeamSize = cleanText(data.teamSize, 60);
   const teamSize = rawTeamSize && ALLOWED_TEAM_SIZES.has(rawTeamSize)
     ? rawTeamSize
@@ -98,6 +110,7 @@ function validateConsultationPayload(body) {
       companyName,
       email,
       phone,
+      monthlyBudget,
       teamSize,
       industry,
       areas,
@@ -110,5 +123,6 @@ function validateConsultationPayload(body) {
 module.exports = {
   ALLOWED_TEAM_SIZES,
   ALLOWED_AREAS,
+  ALLOWED_BUDGETS,
   validateConsultationPayload,
 };
