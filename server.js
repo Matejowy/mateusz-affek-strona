@@ -80,7 +80,7 @@ setInterval(() => {
 // Healthcheck (przydatny do monitoringu i sprawdzenia aktualnej wersji na VPS)
 app.get('/api/health', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, status: 'healthy', version: 'v9', timestamp: new Date().toISOString() });
+  res.json({ ok: true, status: 'ok', version: 'v10', timestamp: new Date().toISOString() });
 });
 
 // Główny endpoint zapisujący zgłoszenie na darmową konsultację
@@ -140,7 +140,7 @@ app.post('/api/consultations', formRateLimiter, async (req, res) => {
 app.get('/api/consultations', (req, res) => {
   const configuredToken = process.env.ADMIN_EXPORT_TOKEN;
   if (!configuredToken) {
-    return res.status(404).json({ ok: false, message: 'Not found' });
+    return res.status(404).json({ ok: false, message: 'Nie znaleziono zasobu.' });
   }
 
   const authHeader = req.get('authorization') || '';
@@ -152,7 +152,7 @@ app.get('/api/consultations', (req, res) => {
     expectedBuf.length !== providedBuf.length ||
     !crypto.timingSafeEqual(expectedBuf, providedBuf)
   ) {
-    return res.status(401).json({ ok: false, message: 'Unauthorized' });
+    return res.status(401).json({ ok: false, message: 'Brak autoryzacji.' });
   }
 
   const limit = Number(req.query.limit || 100);
@@ -183,7 +183,7 @@ app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ ok: false, message: 'Nie znaleziono zasobu.' });
   }
-  return res.sendFile(path.join(publicDir, 'index.html'));
+  return res.status(404).sendFile(path.join(publicDir, '404.html'));
 });
 
 const server = app.listen(PORT, HOST, () => {
