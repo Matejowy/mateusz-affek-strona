@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
 
-  <link rel="stylesheet" href="/styles.css?v=10">
+  <link rel="stylesheet" href="/styles.css?v=12">
 
   <script type="application/ld+json">
   {
@@ -149,7 +149,7 @@
       </svg>
 
       <div class="container editorial-inner">
-        <!-- Przykład wdrożenia: Obsługa social mediów jednym poleceniem -->
+        <!-- Przykład wdrożenia: Agent AI (bot) układa proces z klocków podczas przewijania -->
         <div class="case-flow-block" id="case-study">
           <div class="case-flow-head">
             <div>
@@ -157,34 +157,238 @@
               <h2 class="section-heading">Jedno polecenie zamiast całej agencji.</h2>
             </div>
             <p class="case-flow-sub">
-              Wszystko na wyciągnięcie ręki — bez zlecania pracy na zewnątrz.
+              Przewijaj w dół i zobacz, jak agent AI układa cały proces z klocków.
             </p>
           </div>
 
-          <div class="flow-steps">
-            <div class="flow-step">
-              <span class="flow-num">01</span>
+          <!-- SCENA BOTA (przyklejona u góry podczas przewijania — działa jak płynny GIF 60 FPS) -->
+          <div class="bot-stage" id="bot-stage" aria-label="Animacja agenta AI układającego 4-etapowy proces z klocków">
+            <div class="bot-stage-hud">
+              <div class="bot-hud-left">
+                <span class="bot-live-dot" id="bot-live-dot" aria-hidden="true"></span>
+                <span class="bot-hud-status" id="bot-hud-status">BOT GOTOWY &bull; PRZEWIŃ W DÓŁ</span>
+              </div>
+              <button class="bot-replay-btn" id="bot-replay-btn" type="button" aria-label="Odtwórz animację układania klocków">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="7 5 19 12 7 19 7 5"></polygon>
+                </svg>
+                <span id="bot-replay-label">Auto</span>
+              </button>
+            </div>
+
+            <div class="bot-stage-canvas">
+              <svg class="bot-svg" id="bot-svg" viewBox="0 0 760 220" fill="none" role="img" aria-label="Robocik AI budujący proces social media z czterech klocków">
+                <defs>
+                  <pattern id="bot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                    <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(103,212,246,0.07)" stroke-width="1"/>
+                  </pattern>
+                  <linearGradient id="bot-beam-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#67d4f6" stop-opacity="0.52"/>
+                    <stop offset="100%" stop-color="#67d4f6" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="bot-beam-orange" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ff8a5c" stop-opacity="0.56"/>
+                    <stop offset="100%" stop-color="#e25525" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="bot-shell-grad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2a3548"/>
+                    <stop offset="100%" stop-color="#111622"/>
+                  </linearGradient>
+                  <linearGradient id="brick-cyan" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1b2c40"/>
+                    <stop offset="100%" stop-color="#0f1724"/>
+                  </linearGradient>
+                  <linearGradient id="brick-orange" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#e25525"/>
+                    <stop offset="100%" stop-color="#9e3312"/>
+                  </linearGradient>
+                  <filter id="glow-cyan" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="4" result="blur"/>
+                    <feMerge>
+                      <feMergeNode in="blur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <!-- Delikatna siatka technologiczna -->
+                <rect x="0" y="0" width="760" height="220" fill="url(#bot-grid)"/>
+
+                <!-- Szyna bazowa / dok montażowy -->
+                <rect x="24" y="196" width="712" height="6" rx="3" fill="#172030"/>
+                <rect id="bot-progress-rail" x="24" y="196" width="0" height="6" rx="3" fill="#67d4f6"/>
+
+                <!-- 4 sloty docelowe (obrysy klocków czekających na ułożenie) -->
+                <g class="bot-slots">
+                  <rect x="38" y="138" width="144" height="52" rx="12" fill="rgba(255,255,255,0.02)" stroke="rgba(103,212,246,0.22)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                  <rect x="218" y="138" width="144" height="52" rx="12" fill="rgba(255,255,255,0.02)" stroke="rgba(103,212,246,0.22)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                  <rect x="398" y="138" width="144" height="52" rx="12" fill="rgba(255,255,255,0.02)" stroke="rgba(103,212,246,0.22)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                  <rect x="578" y="138" width="144" height="52" rx="12" fill="rgba(226,85,37,0.04)" stroke="rgba(226,85,37,0.32)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                </g>
+
+                <!-- 3 mostki łączące klocki (zapalają się po zapięciu kolejnych bloków) -->
+                <g class="bot-bridges">
+                  <line x1="184" y1="164" x2="216" y2="164" stroke="rgba(103,212,246,0.18)" stroke-width="3" stroke-linecap="round"/>
+                  <line id="bot-bridge-1" x1="184" y1="164" x2="216" y2="164" stroke="#67d4f6" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+                  <polygon id="bot-arrow-1" points="216,164 209,159 209,169" fill="#67d4f6" opacity="0"/>
+
+                  <line x1="364" y1="164" x2="396" y2="164" stroke="rgba(103,212,246,0.18)" stroke-width="3" stroke-linecap="round"/>
+                  <line id="bot-bridge-2" x1="364" y1="164" x2="396" y2="164" stroke="#67d4f6" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+                  <polygon id="bot-arrow-2" points="396,164 389,159 389,169" fill="#67d4f6" opacity="0"/>
+
+                  <line x1="544" y1="164" x2="576" y2="164" stroke="rgba(226,85,37,0.22)" stroke-width="3" stroke-linecap="round"/>
+                  <line id="bot-bridge-3" x1="544" y1="164" x2="576" y2="164" stroke="#ff8a5c" stroke-width="3.5" stroke-linecap="round" opacity="0"/>
+                  <polygon id="bot-arrow-3" points="576,164 569,159 569,169" fill="#ff8a5c" opacity="0"/>
+                </g>
+
+                <!-- KLOCEK 01: ZDJĘCIA -->
+                <g class="bot-brick" id="bot-brick-1" data-slot="0" opacity="0">
+                  <!-- Wypustki klocka Lego -->
+                  <rect x="64" y="131" width="26" height="9" rx="3" fill="#233a54" stroke="#67d4f6" stroke-width="1.3"/>
+                  <rect x="130" y="131" width="26" height="9" rx="3" fill="#233a54" stroke="#67d4f6" stroke-width="1.3"/>
+                  <!-- Korpus klocka -->
+                  <rect x="38" y="138" width="144" height="52" rx="12" fill="url(#brick-cyan)" stroke="#67d4f6" stroke-width="2"/>
+                  <!-- Ikona aparatu -->
+                  <rect x="52" y="155" width="22" height="16" rx="3.5" stroke="#67d4f6" stroke-width="1.8"/>
+                  <circle cx="63" cy="163" r="4" stroke="#67d4f6" stroke-width="1.6"/>
+                  <text x="83" y="160" fill="#67d4f6" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">01</text>
+                  <text x="83" y="176" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700">ZDJĘCIA</text>
+                </g>
+
+                <!-- KLOCEK 02: POLECENIE -->
+                <g class="bot-brick" id="bot-brick-2" data-slot="1" opacity="0">
+                  <rect x="244" y="131" width="26" height="9" rx="3" fill="#233a54" stroke="#67d4f6" stroke-width="1.3"/>
+                  <rect x="310" y="131" width="26" height="9" rx="3" fill="#233a54" stroke="#67d4f6" stroke-width="1.3"/>
+                  <rect x="218" y="138" width="144" height="52" rx="12" fill="url(#brick-cyan)" stroke="#67d4f6" stroke-width="2"/>
+                  <!-- Ikona polecenia / czatu -->
+                  <rect x="231" y="154" width="22" height="15" rx="4" stroke="#67d4f6" stroke-width="1.8"/>
+                  <path d="M236 169 L233 174 L242 169" fill="#67d4f6"/>
+                  <text x="261" y="160" fill="#67d4f6" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">02</text>
+                  <text x="261" y="176" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700">POLECENIE</text>
+                </g>
+
+                <!-- KLOCEK 03: POST + ROLKA -->
+                <g class="bot-brick" id="bot-brick-3" data-slot="2" opacity="0">
+                  <rect x="424" y="131" width="26" height="9" rx="3" fill="#233a54" stroke="#67d4f6" stroke-width="1.3"/>
+                  <rect x="490" y="131" width="26" height="9" rx="3" fill="#233a54" stroke="#67d4f6" stroke-width="1.3"/>
+                  <rect x="398" y="138" width="144" height="52" rx="12" fill="url(#brick-cyan)" stroke="#67d4f6" stroke-width="2"/>
+                  <!-- Ikona iskry AI / montażu -->
+                  <polygon points="421,152 424,159 431,162 424,165 421,172 418,165 411,162 418,159" fill="#67d4f6"/>
+                  <text x="438" y="160" fill="#67d4f6" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">03</text>
+                  <text x="438" y="176" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">POST + ROLKA</text>
+                </g>
+
+                <!-- KLOCEK 04: PUBLIKACJA FB · IG · WWW -->
+                <g class="bot-brick" id="bot-brick-4" data-slot="3" opacity="0">
+                  <rect x="604" y="131" width="26" height="9" rx="3" fill="#e25525" stroke="#ffb08f" stroke-width="1.3"/>
+                  <rect x="670" y="131" width="26" height="9" rx="3" fill="#e25525" stroke="#ffb08f" stroke-width="1.3"/>
+                  <rect x="578" y="138" width="144" height="52" rx="12" fill="url(#brick-orange)" stroke="#ffb08f" stroke-width="2"/>
+                  <!-- Ikona sukcesu / publikacji -->
+                  <circle cx="600" cy="164" r="10" fill="#ffffff"/>
+                  <path d="M595.5 164.5 L598.8 167.8 L605 160.8" stroke="#c84317" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="618" y="160" fill="#ffe1d4" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">04</text>
+                  <text x="618" y="176" fill="#ffffff" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700">FB · IG · WWW</text>
+                </g>
+
+                <!-- Iskry magnetycznego kliknięcia (zapalają się w momencie wpięcia klocka) -->
+                <g id="bot-sparks" opacity="0">
+                  <circle cx="0" cy="0" r="18" stroke="#67d4f6" stroke-width="2" opacity="0.7"/>
+                  <line x1="-22" y1="-8" x2="-30" y2="-12" stroke="#67d4f6" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="22" y1="-8" x2="30" y2="-12" stroke="#67d4f6" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="0" y1="-22" x2="0" y2="-31" stroke="#ff9a76" stroke-width="2" stroke-linecap="round"/>
+                </g>
+
+                <!-- ROBOCIK / AGENT AI (przesuwa się płynnie nad klockami i świeci promieniem montażowym) -->
+                <g id="ai-bot-unit" transform="translate(110, 56)">
+                  <!-- Holograficzny promień trzymający klocek -->
+                  <polygon id="bot-beam" points="-14,32 14,32 46,88 -46,88" fill="url(#bot-beam-grad)" opacity="0.85"/>
+
+                  <!-- Płomień napędu unoszącego -->
+                  <ellipse class="bot-thruster" cx="0" cy="36" rx="11" ry="5" fill="#67d4f6" opacity="0.55" filter="url(#glow-cyan)"/>
+                  <ellipse class="bot-thruster" cx="0" cy="35" rx="5.5" ry="2.8" fill="#ffffff" opacity="0.9"/>
+
+                  <!-- Korpus z płynnym kołysaniem -->
+                  <g class="bot-hover-bob">
+                    <!-- Antenka z pulsującą kulką -->
+                    <line x1="0" y1="-24" x2="0" y2="-35" stroke="#8aa0ba" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle class="bot-antenna-orb" cx="0" cy="-38" r="4.8" fill="#67d4f6" filter="url(#glow-cyan)"/>
+
+                    <!-- Boczne ramiona manipulatora -->
+                    <path d="M-25 8 C-34 10 -35 22 -26 26" stroke="#67d4f6" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                    <path d="M25 8 C34 10 35 22 26 26" stroke="#67d4f6" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+
+                    <!-- Dolny tułów -->
+                    <rect x="-18" y="14" width="36" height="19" rx="9" fill="url(#bot-shell-grad)" stroke="rgba(103,212,246,0.5)" stroke-width="1.6"/>
+                    <circle cx="0" cy="23.5" r="3.2" fill="#e25525"/>
+
+                    <!-- Głowa bota -->
+                    <rect x="-26" y="-24" width="52" height="36" rx="14" fill="url(#bot-shell-grad)" stroke="rgba(103,212,246,0.75)" stroke-width="1.8"/>
+                    <!-- Czarny wizjer -->
+                    <rect x="-19" y="-17" width="38" height="22" rx="8" fill="#070a10"/>
+
+                    <!-- Oczy normalne (mrugające) -->
+                    <g id="bot-eyes-normal" class="bot-eyes-blink">
+                      <rect x="-12" y="-10" width="8" height="9" rx="4" fill="#67d4f6" filter="url(#glow-cyan)"/>
+                      <rect x="4" y="-10" width="8" height="9" rx="4" fill="#67d4f6" filter="url(#glow-cyan)"/>
+                    </g>
+
+                    <!-- Oczy szczęśliwe ^ ^ po ułożeniu wszystkich 4 klocków -->
+                    <g id="bot-eyes-happy" opacity="0">
+                      <path d="M-13 -4 Q-8 -11 -3 -4" stroke="#7dd3fc" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                      <path d="M3 -4 Q8 -11 13 -4" stroke="#7dd3fc" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4 KLOCKI PROCESU (wpina się każdy po kolei podczas przewijania!) -->
+          <div class="flow-steps bot-blocks-grid" id="flow-steps">
+            <article class="flow-step bot-card" data-step="0">
+              <div class="block-studs" aria-hidden="true"><span></span><span></span></div>
+              <div class="flow-top-row">
+                <span class="flow-num">01</span>
+                <span class="block-state-badge">Czeka</span>
+              </div>
               <h3>Wrzucasz zdjęcia realizacji</h3>
               <p>Dodajesz surowe zdjęcia lub ujęcia prosto z telefonu po skończonej robocie.</p>
-            </div>
+            </article>
 
-            <div class="flow-step">
-              <span class="flow-num">02</span>
+            <article class="flow-step bot-card" data-step="1">
+              <div class="block-studs" aria-hidden="true"><span></span><span></span></div>
+              <div class="flow-top-row">
+                <span class="flow-num">02</span>
+                <span class="block-state-badge">Czeka</span>
+              </div>
               <h3>Piszesz jedno polecenie</h3>
               <p>Mówisz agentowi AI jednym zdaniem, co chcesz pokazać swoim klientom.</p>
-            </div>
+            </article>
 
-            <div class="flow-step">
-              <span class="flow-num">03</span>
+            <article class="flow-step bot-card" data-step="2">
+              <div class="block-studs" aria-hidden="true"><span></span><span></span></div>
+              <div class="flow-top-row">
+                <span class="flow-num">03</span>
+                <span class="block-state-badge">Czeka</span>
+              </div>
               <h3>Agent AI tworzy cały materiał</h3>
               <p>Pisze gotowy post, dodaje napisy i sam montuje dynamiczną rolkę.</p>
-            </div>
+            </article>
 
-            <div class="flow-step flow-step--accent">
-              <span class="flow-num">04</span>
+            <article class="flow-step flow-step--accent bot-card" data-step="3">
+              <div class="block-studs block-studs--accent" aria-hidden="true"><span></span><span></span></div>
+              <div class="flow-top-row">
+                <span class="flow-num">04</span>
+                <span class="block-state-badge">Czeka</span>
+              </div>
               <h3>Publikuje wszędzie naraz</h3>
               <p>Gotowy materiał trafia automatycznie na <strong>Facebooka</strong>, <strong>Instagrama</strong> oraz na <strong>Twoją stronę www</strong>.</p>
-            </div>
+              <div class="publish-pills" aria-hidden="true">
+                <span>Facebook &#10003;</span>
+                <span>Instagram &#10003;</span>
+                <span>Strona www &#10003;</span>
+              </div>
+            </article>
           </div>
         </div>
 
@@ -442,6 +646,6 @@
     </div>
   </footer>
 
-  <script src="/app.js?v=11" defer></script>
+  <script src="/app.js?v=12" defer></script>
 </body>
 </html>

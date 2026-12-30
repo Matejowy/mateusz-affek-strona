@@ -99,6 +99,290 @@
   }
 
   /* ========================================================================
+     AI Bot Block-Builder Animation (Scroll-Driven + Smooth GIF Auto-Loop)
+     ======================================================================== */
+  const caseSection = document.getElementById('case-study');
+  const botStage = document.getElementById('bot-stage');
+  const botUnit = document.getElementById('ai-bot-unit');
+  const botBeam = document.getElementById('bot-beam');
+  const botRail = document.getElementById('bot-progress-rail');
+  const botSparks = document.getElementById('bot-sparks');
+  const botEyesNormal = document.getElementById('bot-eyes-normal');
+  const botEyesHappy = document.getElementById('bot-eyes-happy');
+  const botHudStatus = document.getElementById('bot-hud-status');
+  const botReplayBtn = document.getElementById('bot-replay-btn');
+  const botReplayLabel = document.getElementById('bot-replay-label');
+
+  if (caseSection && botStage && botUnit) {
+    const slotCentersX = [110, 290, 470, 650];
+    const bricks = [0, 1, 2, 3].map((i) => document.getElementById(`bot-brick-${i + 1}`));
+    const bridges = [1, 2, 3].map((i) => ({
+      line: document.getElementById(`bot-bridge-${i}`),
+      arrow: document.getElementById(`bot-arrow-${i}`),
+    }));
+    const cards = Array.from(caseSection.querySelectorAll('.bot-card'));
+    const statusLabels = [
+      'KLOCEK 01/04 • ZDJĘCIA',
+      'KLOCEK 02/04 • POLECENIE',
+      'KLOCEK 03/04 • POST + ROLKA',
+      'KLOCEK 04/04 • PUBLIKACJA',
+    ];
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const easeOutBack = (t) => {
+      const c1 = 1.55;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+
+    let targetProgress = 0;
+    let smoothProgress = 0;
+    let prevBotX = slotCentersX[0];
+    let autoPlay = false;
+    let autoStartTs = 0;
+    let sectionVisible = false;
+    const AUTO_CYCLE_MS = 7600;
+
+    // On wide desktop (single horizontal row with shorter scroll travel), auto-loop gently when visible
+    const isDesktopRow = () => window.innerWidth >= 860;
+
+    const setAutoPlay = (enabled) => {
+      autoPlay = enabled;
+      if (enabled) {
+        const safeSmooth = clamp(Number.isFinite(smoothProgress) ? smoothProgress : 0, 0, 1);
+        autoStartTs = performance.now() - safeSmooth * (AUTO_CYCLE_MS * 0.76);
+      }
+      if (botReplayBtn) botReplayBtn.classList.toggle('is-playing', enabled);
+      if (botReplayLabel) botReplayLabel.textContent = enabled ? 'Stop' : 'Auto';
+    };
+
+    const computeScrollProgress = () => {
+      const flowGrid = document.getElementById('flow-steps');
+      if (!flowGrid) return 0;
+      const rect = flowGrid.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+
+      // Start building as soon as the first block enters lower-middle viewport,
+      // finish snapping block 4 comfortably before the grid leaves the screen
+      const startY = vh * 0.78;
+      const endY = Math.min(vh * 0.48, vh - rect.height * 0.35);
+      const totalTravel = Math.max(180, startY - (endY - rect.height * 0.55));
+      const traveled = startY - rect.top;
+      return clamp(traveled / totalTravel, 0, 1);
+    };
+
+    const applyBotScene = (rawP) => {
+      const p = clamp(Number.isFinite(rawP) ? rawP : 0, 0, 1);
+      // Map overall 0..1 progress across 4 bricks (each gets 0.23 slice; final 0.08 holds celebration)
+      const stageSpan = 0.23;
+      const activeIdx = clamp(Math.floor(p / stageSpan), 0, 3);
+      const localP = clamp((p - activeIdx * stageSpan) / stageSpan, 0, 1);
+      const isComplete = p >= 0.92;
+
+      // Compute smooth bot X position gliding between slot centers
+      let botX = slotCentersX[0];
+      if (isComplete) {
+        botX = slotCentersX[3];
+      } else {
+        const movePhase = clamp(localP / 0.34, 0, 1);
+        const fromX = activeIdx === 0 ? slotCentersX[0] : slotCentersX[activeIdx - 1];
+        const toX = slotCentersX[activeIdx];
+        const easedMove = 1 - Math.pow(1 - movePhase, 3);
+        botX = fromX + (toX - fromX) * easedMove;
+      }
+
+      if (!Number.isFinite(botX)) botX = slotCentersX[0];
+      if (!Number.isFinite(prevBotX)) prevBotX = botX;
+      const vel = botX - prevBotX;
+      prevBotX = botX;
+      const tilt = clamp(vel * 0.9, -11, 11);
+      const botY = isComplete ? 50 : 56 + (localP > 0.34 && localP < 0.84 ? 5 : 0);
+
+      botUnit.setAttribute('transform', `translate(${botX.toFixed(1)}, ${botY.toFixed(1)}) rotate(${tilt.toFixed(1)})`);
+
+      // Holographic tractor beam activates during brick drop phase
+      const beamActive = !isComplete && localP >= 0.25 && localP <= 0.88;
+      if (botBeam) {
+        botBeam.setAttribute('opacity', beamActive ? '0.92' : '0.16');
+        botBeam.setAttribute('fill', activeIdx === 3 ? 'url(#bot-beam-orange)' : 'url(#bot-beam-grad)');
+      }
+
+      // Expressive bot eyes: happy arcs when process is 100% assembled
+      if (botEyesNormal && botEyesHappy) {
+        botEyesNormal.setAttribute('opacity', isComplete ? '0' : '1');
+        botEyesHappy.setAttribute('opacity', isComplete ? '1' : '0');
+      }
+
+      // Bottom glowing progress rail
+      if (botRail) {
+        botRail.setAttribute('width', (712 * clamp(p / 0.92, 0, 1)).toFixed(1));
+        botRail.setAttribute('fill', isComplete ? '#e25525' : '#67d4f6');
+      }
+
+      // Place each of the 4 SVG Lego bricks + snap sparks
+      let sparkSlot = -1;
+      let sparkStrength = 0;
+
+      bricks.forEach((brick, idx) => {
+        if (!brick) return;
+        const brickStart = idx * stageSpan + 0.05;
+        const brickEnd = (idx + 1) * stageSpan - 0.02;
+        const bp = clamp((p - brickStart) / Math.max(0.05, brickEnd - brickStart), 0, 1);
+
+        if (bp <= 0.01) {
+          brick.setAttribute('opacity', '0');
+          brick.setAttribute('transform', 'translate(0, -68)');
+        } else if (bp < 1) {
+          const eased = easeOutBack(bp);
+          const dy = (1 - eased) * -68;
+          brick.setAttribute('opacity', Math.min(1, bp * 2.2).toFixed(2));
+          brick.setAttribute('transform', `translate(0, ${dy.toFixed(1)})`);
+          if (bp > 0.78) {
+            sparkSlot = idx;
+            sparkStrength = 1 - (bp - 0.78) / 0.22;
+          }
+        } else {
+          brick.setAttribute('opacity', '1');
+          brick.setAttribute('transform', 'translate(0, 0)');
+        }
+      });
+
+      // Magnetic snap sparks burst
+      if (botSparks) {
+        if (sparkSlot >= 0 && sparkStrength > 0.05) {
+          const sx = slotCentersX[sparkSlot];
+          const sc = 0.7 + (1 - sparkStrength) * 0.7;
+          botSparks.setAttribute('transform', `translate(${sx}, 162) scale(${sc.toFixed(2)})`);
+          botSparks.setAttribute('opacity', sparkStrength.toFixed(2));
+        } else {
+          botSparks.setAttribute('opacity', '0');
+        }
+      }
+
+      // Light up glowing connector bridges between locked bricks
+      bridges.forEach((b, idx) => {
+        const locked = p >= (idx + 1) * stageSpan;
+        const op = locked ? '1' : '0';
+        if (b.line) b.line.setAttribute('opacity', op);
+        if (b.arrow) b.arrow.setAttribute('opacity', op);
+      });
+
+      // Sync the 4 detailed cards below
+      cards.forEach((card, idx) => {
+        const badge = card.querySelector('.block-state-badge');
+        const isLocked = p >= (idx + 1) * stageSpan - 0.02 || isComplete;
+        const isBuilding = !isLocked && p >= idx * stageSpan - 0.02;
+
+        card.classList.toggle('is-locked', isLocked);
+        card.classList.toggle('is-building', isBuilding);
+        card.classList.toggle('is-pending', !isLocked && !isBuilding);
+
+        if (badge) {
+          if (isLocked) {
+            badge.textContent = idx === 3 ? '✓ Opublikowano' : '✓ Ułożono';
+          } else if (isBuilding) {
+            badge.textContent = 'Bot układa...';
+          } else {
+            badge.textContent = 'Czeka';
+          }
+        }
+      });
+
+      // Update live HUD status text (short & readable on mobile with zero ellipsis)
+      botStage.classList.toggle('is-complete', isComplete);
+      if (botHudStatus) {
+        if (p < 0.03) {
+          botHudStatus.textContent = 'BOT GOTOWY • PRZEWIŃ W DÓŁ';
+        } else if (isComplete) {
+          botHudStatus.textContent = '✓ GOTOWE • FB · IG · WWW';
+        } else {
+          botHudStatus.textContent = statusLabels[activeIdx];
+        }
+      }
+    };
+
+    if (prefersReduced) {
+      applyBotScene(1);
+    } else {
+      const tickBot = (now) => {
+        if (autoPlay && sectionVisible) {
+          const elapsed = Math.max(0, now - autoStartTs);
+          const cycle = (elapsed % AUTO_CYCLE_MS) / AUTO_CYCLE_MS;
+          targetProgress = cycle < 0.76 ? cycle / 0.76 : 1;
+        } else {
+          targetProgress = computeScrollProgress();
+        }
+
+        const diff = targetProgress - smoothProgress;
+        if (Math.abs(diff) > 0.0008) {
+          smoothProgress = clamp(smoothProgress + diff * 0.14, 0, 1);
+        } else {
+          smoothProgress = clamp(targetProgress, 0, 1);
+        }
+
+        applyBotScene(smoothProgress);
+        window.requestAnimationFrame(tickBot);
+      };
+
+      // Clicking Auto / Stop toggles hands-free GIF loop
+      if (botReplayBtn) {
+        botReplayBtn.addEventListener('click', () => {
+          if (autoPlay) {
+            setAutoPlay(false);
+          } else {
+            smoothProgress = 0;
+            autoStartTs = performance.now();
+            setAutoPlay(true);
+          }
+        });
+      }
+
+      // Clicking any of the 4 cards snaps the bot straight to that block
+      cards.forEach((card, idx) => {
+        card.addEventListener('click', () => {
+          setAutoPlay(false);
+          targetProgress = idx === 3 ? 1 : (idx + 1) * 0.23 - 0.01;
+          smoothProgress = targetProgress;
+          applyBotScene(smoothProgress);
+        });
+      });
+
+      // If user scrolls manually on mobile while auto-loop is running, hand control back to scroll
+      let lastScrollY = window.scrollY;
+      window.addEventListener(
+        'scroll',
+        () => {
+          const delta = Math.abs(window.scrollY - lastScrollY);
+          lastScrollY = window.scrollY;
+          if (autoPlay && delta > 35 && !isDesktopRow()) {
+            setAutoPlay(false);
+          }
+        },
+        { passive: true }
+      );
+
+      // Observe visibility; auto-play gently on wide desktop so the 1-row grid stays alive like a GIF
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            sectionVisible = entries[0]?.isIntersecting || false;
+            if (sectionVisible && isDesktopRow() && !autoPlay) {
+              setAutoPlay(true);
+            } else if (!sectionVisible && autoPlay) {
+              setAutoPlay(false);
+            }
+          },
+          { threshold: 0.15 }
+        );
+        observer.observe(caseSection);
+      }
+
+      applyBotScene(computeScrollProgress());
+      window.requestAnimationFrame(tickBot);
+    }
+  }
+
+  /* ========================================================================
      Optional Form Details Drawer Toggle
      ======================================================================== */
   const optionalToggle = document.getElementById('optional-toggle');
